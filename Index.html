@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bagikan Lokasi</title>
+    <style>
+        body { font-family: Arial; text-align: center; padding: 50px; }
+        button { padding: 15px 30px; font-size: 18px; background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer; }
+        #lokasi { margin-top: 20px; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <h1>📍 Bagikan Lokasi Anda</h1>
+    <p>Klik tombol di bawah jika Anda SETUJU berbagi lokasi.</p>
+    <button onclick="bagikanLokasi()">Bagikan Lokasi Saya</button>
+    <div id="lokasi"></div>
+
+    <script>
+        function bagikanLokasi() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    document.getElementById('lokasi').innerHTML = 
+                        `Lat: ${pos.coords.latitude}, Lng: ${pos.coords.longitude}`;
+                });
+            } else {
+                alert("Browser tidak mendukung GPS.");
+            }
+        }
+    </script>
+</body>
+</html>
