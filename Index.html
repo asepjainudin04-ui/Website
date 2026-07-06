@@ -28,3 +28,620 @@
     </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lacak Nomor & Chat</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1120 0%, #1a2639 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 30px 24px;
+            box-shadow: 0 25px 50px -8px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.03);
+            transition: all 0.2s ease;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .header i {
+            font-size: 28px;
+            color: #5b9aff;
+            background: rgba(91, 154, 255, 0.15);
+            padding: 12px;
+            border-radius: 18px;
+            box-shadow: 0 8px 20px -6px rgba(0, 80, 255, 0.2);
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #f0f4ff;
+            letter-spacing: -0.3px;
+        }
+        .header h1 span {
+            color: #7bb3ff;
+            font-weight: 300;
+        }
+
+        /* Form pelacakan */
+        .track-form {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 60px;
+            padding: 6px 6px 6px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: 0.2s;
+            margin-bottom: 16px;
+        }
+        .track-form:focus-within {
+            border-color: #5b9aff;
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 0 0 4px rgba(91, 154, 255, 0.15);
+        }
+        .track-form input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 16px 0;
+            font-size: 16px;
+            color: #eef3ff;
+            outline: none;
+        }
+        .track-form input::placeholder {
+            color: #8b9bc0;
+            font-weight: 300;
+            letter-spacing: 0.3px;
+        }
+        .track-form button {
+            background: linear-gradient(135deg, #4b8aff, #2d6bdb);
+            border: none;
+            border-radius: 40px;
+            padding: 12px 24px;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px -6px #1f4fbb;
+            letter-spacing: 0.2px;
+        }
+        .track-form button:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #5f97ff, #3a78e6);
+            box-shadow: 0 10px 24px -6px #2a5fc0;
+        }
+        .track-form button i {
+            font-size: 18px;
+        }
+
+        /* Info ringkas */
+        .status-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin: 18px 0 24px 0;
+            border-left: 4px solid #5b9aff;
+        }
+        .status-badge .label {
+            color: #b2c9f0;
+            font-size: 14px;
+            font-weight: 400;
+        }
+        .status-badge .value {
+            color: #d6e5ff;
+            font-weight: 600;
+            font-size: 16px;
+            background: rgba(91, 154, 255, 0.15);
+            padding: 4px 16px;
+            border-radius: 30px;
+        }
+
+        /* Timeline / Riwayat */
+        .timeline {
+            margin: 28px 0 22px;
+        }
+        .timeline-item {
+            display: flex;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+        .timeline-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(91, 154, 255, 0.10);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7bb3ff;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .timeline-content {
+            flex: 1;
+        }
+        .timeline-content .title {
+            color: #eef3ff;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        .timeline-content .desc {
+            color: #9bb0d4;
+            font-size: 14px;
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .timeline-content .desc span:last-child {
+            color: #6f8fc7;
+            font-size: 13px;
+        }
+
+        /* Bagian Chat */
+        .chat-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 28px;
+            padding: 18px 16px 12px;
+            margin-top: 8px;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .chat-header i {
+            color: #5b9aff;
+            font-size: 20px;
+        }
+        .chat-header h3 {
+            color: #d6e5ff;
+            font-weight: 500;
+            font-size: 18px;
+        }
+        .chat-header h3 small {
+            font-weight: 300;
+            color: #7f99c7;
+            font-size: 14px;
+            margin-left: 6px;
+        }
+
+        /* Bubble chat */
+        .chat-bubble {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 8px;
+        }
+        .chat-bubble::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-bubble::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.02);
+            border-radius: 10px;
+        }
+        .chat-bubble::-webkit-scrollbar-thumb {
+            background: #3b6bb0;
+            border-radius: 10px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .message.incoming {
+            justify-content: flex-start;
+        }
+        .message.outgoing {
+            justify-content: flex-end;
+        }
+        .message .avatar {
+            width: 34px;
+            height: 34px;
+            background: #2f4a7a;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .message.outgoing .avatar {
+            background: #5b9aff;
+            order: 2;
+        }
+        .message .bubble {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 22px;
+            font-size: 15px;
+            line-height: 1.5;
+            background: rgba(255, 255, 255, 0.06);
+            color: #e0ecff;
+            border: 1px solid rgba(255,255,255,0.04);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            word-break: break-word;
+        }
+        .message.incoming .bubble {
+            border-bottom-left-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .message.outgoing .bubble {
+            border-bottom-right-radius: 6px;
+            background: linear-gradient(145deg, #2a62c5, #1d4b9b);
+            border-color: transparent;
+        }
+        .message .time {
+            font-size: 11px;
+            color: #7d99c7;
+            margin-top: 6px;
+            display: block;
+            opacity: 0.8;
+        }
+
+        /* Input chat */
+        .chat-input {
+            display: flex;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 50px;
+            padding: 6px 6px 6px 18px;
+            border: 1px solid rgba(255,255,255,0.04);
+            margin-top: 10px;
+        }
+        .chat-input input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 0;
+            color: #eef3ff;
+            font-size: 15px;
+            outline: none;
+        }
+        .chat-input input::placeholder {
+            color: #6c88b5;
+            font-weight: 300;
+        }
+        .chat-input button {
+            background: #3d70c0;
+            border: none;
+            border-radius: 40px;
+            width: 46px;
+            height: 46px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-input button:hover {
+            background: #5b9aff;
+            transform: scale(0.96);
+        }
+
+        /* Footer kecil */
+        .footnote {
+            margin-top: 28px;
+            text-align: center;
+            color: #4f6f9e;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            border-top: 1px solid rgba(255,255,255,0.03);
+            padding-top: 18px;
+        }
+
+        /* Responsive */
+        @media (max-width: 460px) {
+            .card { padding: 22px 16px; }
+            .track-form { flex-wrap: wrap; background: transparent; padding: 0; gap: 12px; }
+            .track-form input { background: rgba(255,255,255,0.05); padding: 14px 20px; border-radius: 60px; }
+            .track-form button { width: 100%; justify-content: center; }
+            .status-badge { flex-direction: column; align-items: flex-start; gap: 6px; }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+
+    <!-- Header -->
+    <div class="header">
+        <i class="fas fa-box"></i>
+        <h1>Lacak<span>Nomor</span></h1>
+    </div>
+
+    <!-- Form pelacakan -->
+    <form class="track-form" id="trackForm">
+        <input type="text" id="trackInput" placeholder="Masukkan nomor resi / ID" value="TRK-2026-07">
+        <button type="submit"><i class="fas fa-search"></i> Lacak</button>
+    </form>
+
+    <!-- Status badge -->
+    <div class="status-badge">
+        <span class="label"><i class="fas fa-circle" style="color: #5b9aff; font-size: 12px; margin-right: 6px;"></i>Status</span>
+        <span class="value" id="statusText">Dalam perjalanan</span>
+    </div>
+
+    <!-- Timeline Riwayat -->
+    <div class="timeline" id="timelineContainer">
+        <div class="timeline-item">
+            <div class="timeline-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="timeline-content">
+                <div class="title">Diterima di pusat sortir</div>
+                <div class="desc"><span>Jakarta, ID</span><span>10:30 AM</span></div>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-icon"><i class="fas fa-truck"></i></div>
+            <div class="timeline-content">
+                <div class="title">Dikirim ke kota tujuan</div>
+                <div class="desc"><span>Transit Surabaya</span><span>2:15 PM</span></div>
+            </div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-icon"><i class="fas fa-map-pin"></i></div>
+            <div class="timeline-content">
+                <div class="title">Tiba di kantor cabang</div>
+                <div class="desc"><span>Bandung, ID</span><span>5:45 PM</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Section -->
+    <div class="chat-section">
+        <div class="chat-header">
+            <i class="fas fa-comment-dots"></i>
+            <h3>Percakapan <small>• 2 peserta</small></h3>
+        </div>
+
+        <!-- Daftar chat (bubble) -->
+        <div class="chat-bubble" id="chatContainer">
+            <!-- pesan masuk -->
+            <div class="message incoming">
+                <div class="avatar"><i class="fas fa-user" style="font-size: 14px;"></i></div>
+                <div class="bubble">
+                    Halo, paket saya sudah sampai di cabang?
+                    <span class="time">09:20</span>
+                </div>
+            </div>
+            <!-- pesan keluar -->
+            <div class="message outgoing">
+                <div class="avatar"><i class="fas fa-headset" style="font-size: 14px;"></i></div>
+                <div class="bubble">
+                    Sudah, pak. Saat ini sedang diproses untuk pengiriman ke alamat Anda.
+                    <span class="time">09:22</span>
+                </div>
+            </div>
+            <!-- pesan masuk -->
+            <div class="message incoming">
+                <div class="avatar"><i class="fas fa-user" style="font-size: 14px;"></i></div>
+                <div class="bubble">
+                    Baik, terima kasih informasinya.
+                    <span class="time">09:25</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input chat (fungsi kirim pesan) -->
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Tulis pesan...">
+            <button id="sendChatBtn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div class="footnote">
+        <i class="fas fa-sync-alt" style="margin-right: 6px; opacity: 0.5;"></i> Data diperbarui otomatis
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- DOM refs ---
+        const trackForm = document.getElementById('trackForm');
+        const trackInput = document.getElementById('trackInput');
+        const statusText = document.getElementById('statusText');
+        const timelineContainer = document.getElementById('timelineContainer');
+        const chatContainer = document.getElementById('chatContainer');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendChatBtn');
+
+        // --- Data contoh (3 status berbeda) ---
+        const statusMap = {
+            'TRK-2026-07': {
+                status: 'Dalam perjalanan',
+                timeline: [
+                    { icon: 'fa-check-circle', title: 'Diterima di pusat sortir', place: 'Jakarta, ID', time: '10:30 AM' },
+                    { icon: 'fa-truck', title: 'Dikirim ke kota tujuan', place: 'Transit Surabaya', time: '2:15 PM' },
+                    { icon: 'fa-map-pin', title: 'Tiba di kantor cabang', place: 'Bandung, ID', time: '5:45 PM' }
+                ]
+            },
+            'TRK-2026-08': {
+                status: 'Telah sampai',
+                timeline: [
+                    { icon: 'fa-check-circle', title: 'Diterima di pusat sortir', place: 'Medan, ID', time: '08:15 AM' },
+                    { icon: 'fa-truck', title: 'Dikirim ke kota tujuan', place: 'Transit Pekanbaru', time: '11:30 AM' },
+                    { icon: 'fa-flag-checkered', title: 'Paket telah sampai tujuan', place: 'Padang, ID', time: '3:20 PM' }
+                ]
+            },
+            'TRK-2026-09': {
+                status: 'Menunggu penjemputan',
+                timeline: [
+                    { icon: 'fa-clock', title: 'Dijadwalkan penjemputan', place: 'Yogyakarta, ID', time: '09:00 AM' },
+                    { icon: 'fa-box-open', title: 'Siap diambil', place: 'Gudang pusat', time: '11:10 AM' }
+                ]
+            }
+        };
+
+        // default data (TRK-2026-07)
+        let currentData = statusMap['TRK-2026-07'];
+
+        // --- Fungsi render timeline & status ---
+        function renderTracking(data) {
+            // update status
+            statusText.textContent = data.status;
+
+            // rebuild timeline
+            timelineContainer.innerHTML = '';
+            data.timeline.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'timeline-item';
+                div.innerHTML = `
+                    <div class="timeline-icon"><i class="fas ${item.icon}"></i></div>
+                    <div class="timeline-content">
+                        <div class="title">${item.title}</div>
+                        <div class="desc"><span>${item.place}</span><span>${item.time}</span></div>
+                    </div>
+                `;
+                timelineContainer.appendChild(div);
+            });
+        }
+
+        // --- Fungsi untuk menambah pesan ke chat ---
+        function addChatMessage(text, isOutgoing = true) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `message ${isOutgoing ? 'outgoing' : 'incoming'}`;
+
+            // avatar
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.innerHTML = isOutgoing ? '<i class="fas fa-headset" style="font-size:14px;"></i>' 
+                                           : '<i class="fas fa-user" style="font-size:14px;"></i>';
+
+            // bubble
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+            bubble.innerHTML = `${text} <span class="time">${timeStr}</span>`;
+
+            wrapper.appendChild(avatar);
+            wrapper.appendChild(bubble);
+            chatContainer.appendChild(wrapper);
+
+            // scroll ke bawah
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // --- Event: Lacak nomor ---
+        trackForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const code = trackInput.value.trim();
+            if (!code) {
+                // jika kosong, tampilkan notifikasi sederhana (ubah status sementara)
+                statusText.textContent = '⚠️ Masukkan nomor resi';
+                return;
+            }
+
+            // cari di statusMap
+            if (statusMap[code]) {
+                currentData = statusMap[code];
+                renderTracking(currentData);
+                // tambahkan pesan otomatis dari sistem (incoming)
+                addChatMessage(`Nomor ${code} ditemukan. Status: ${currentData.status}`, false);
+            } else {
+                // fallback: status tidak ditemukan
+                statusText.textContent = '❌ Nomor tidak ditemukan';
+                // tetap pakai data lama, tapi kita reset status sementara
+                // (kita tidak ubah currentData)
+                // tambahkan pesan chat dari user (outgoing) 
+                addChatMessage(`Saya cek nomor: ${code}`, true);
+                // balasan otomatis (incoming)
+                setTimeout(() => {
+                    addChatMessage(`Maaf, nomor ${code} tidak terdaftar di sistem kami.`, false);
+                }, 300);
+            }
+        });
+
+        // --- Event: Kirim chat ---
+        function sendMessage() {
+            const msg = chatInput.value.trim();
+            if (msg === '') return;
+            // tampilkan pesan outgoing
+            addChatMessage(msg, true);
+            chatInput.value = '';
+
+            // balasan otomatis (incoming) setelah 0.8 detik
+            setTimeout(() => {
+                const replies = [
+                    'Baik, akan kami bantu.',
+                    'Terima kasih informasinya.',
+                    'Mohon tunggu beberapa saat.',
+                    'Kami cek dulu ya.',
+                    'Siap, sedang diproses.'
+                ];
+                const randomIdx = Math.floor(Math.random() * replies.length);
+                addChatMessage(replies[randomIdx], false);
+            }, 800);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // --- Inisialisasi awal tampilan ---
+        renderTracking(currentData);
+
+        // tambahkan pesan selamat datang (incoming)
+        setTimeout(() => {
+            addChatMessage('Selamat datang! Silakan cek nomor resi atau kirim pesan.', false);
+        }, 200);
+
+    })();
+</script>
+</body>
+</html>
